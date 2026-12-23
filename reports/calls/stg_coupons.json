@@ -1,0 +1,44 @@
+[
+ {
+  "model": "qwen2.5-coder:14b",
+  "digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "options": {
+   "temperature": 0,
+   "seed": 42,
+   "num_ctx": 8192,
+   "num_predict": 2000
+  },
+  "system": "You convert an old data job into one DuckDB query.\n\nAnswer with exactly one SELECT statement (WITH is allowed) in one ```sql block, and nothing else.\nRead only the input tables listed. The result must be equal to what the old job returns: the same\ncolumn names, column order, column types and rows.\n\nWhere DuckDB differs from the old engines:\n- `/` on integers gives a double. `//` cuts toward zero, as Postgres integer division does.\n- round() takes halves away from zero. round_even(x, 0) takes them to the even number, as\n  numpy and pandas do.\n- sum() of integers is HUGEINT, and round() of a decimal is DECIMAL. Cast to the old type.\n- trim and rtrim with one argument also remove non-breaking and other wide spaces, but not tabs or\n  newlines. Postgres trim and rtrim remove only ' '. Python strip and rstrip remove every blank\n  character. Give the characters as a second argument.\n- upper and lower treat a few non-English letters differently from Postgres and pandas.\n- Empty values sort last. Postgres puts them first in a DESC sort.\n- A pandas merge matches an empty key to an empty key; a SQL join does not. A pandas groupby\n  drops empty keys.\n- A Python date is DATE, pandas int64 is BIGINT and pandas text is VARCHAR.\n",
+  "prompt": "The old job is a Postgres query:\n\n```sql\n-- Average discount per code. Rows with no code form their own group.\nSELECT\n    upper(rtrim(coupon_code)) AS coupon_code,\n    (sum(percent_off)::bigint / count(*))::bigint AS percent_off,\n    count(*) AS versions\nFROM coupons\nGROUP BY 1\nORDER BY 1\n```\n\nInput tables:\n- coupons(coupon_code text, percent_off bigint, load_id bigint)\n\nYour earlier answer was wrong:\n\n```sql\n/* Average discount per code. Rows with no code form their own group. */\nSELECT\n  UPPER(RTRIM(\"coupons\".\"coupon_code\")) AS \"coupon_code\",\n  CAST((\n    CAST(TRUNC(CAST(SUM(\"coupons\".\"percent_off\") AS BIGINT) / COUNT(*)) AS BIGINT)\n  ) AS BIGINT) AS \"percent_off\",\n  COUNT(*) AS \"versions\"\nFROM \"coupons\" AS \"coupons\"\nGROUP BY\n  UPPER(RTRIM(\"coupons\".\"coupon_code\"))\nORDER BY\n  \"coupon_code\"\n```\n\nWhat the checker found:\na row differs in column percent_off\nold job's row: {'coupon_code': 'E101', 'percent_off': 9999999999999999, 'versions': 1}\nyour row: {'coupon_code': 'E101', 'percent_off': 10000000000000000, 'versions': 1}\n\nWrite a corrected query.\n",
+  "answer": "```sql\nSELECT\n    upper(rtrim(coupon_code)) AS coupon_code,\n    (sum(percent_off) // count(*))::bigint AS percent_off,\n    count(*) AS versions\nFROM coupons\nGROUP BY 1\nORDER BY 1\n```",
+  "done_reason": "stop"
+ },
+ {
+  "model": "qwen2.5-coder:14b",
+  "digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "options": {
+   "temperature": 0,
+   "seed": 42,
+   "num_ctx": 8192,
+   "num_predict": 2000
+  },
+  "system": "You convert an old data job into one DuckDB query.\n\nAnswer with exactly one SELECT statement (WITH is allowed) in one ```sql block, and nothing else.\nRead only the input tables listed. The result must be equal to what the old job returns: the same\ncolumn names, column order, column types and rows.\n\nWhere DuckDB differs from the old engines:\n- `/` on integers gives a double. `//` cuts toward zero, as Postgres integer division does.\n- round() takes halves away from zero. round_even(x, 0) takes them to the even number, as\n  numpy and pandas do.\n- sum() of integers is HUGEINT, and round() of a decimal is DECIMAL. Cast to the old type.\n- trim and rtrim with one argument also remove non-breaking and other wide spaces, but not tabs or\n  newlines. Postgres trim and rtrim remove only ' '. Python strip and rstrip remove every blank\n  character. Give the characters as a second argument.\n- upper and lower treat a few non-English letters differently from Postgres and pandas.\n- Empty values sort last. Postgres puts them first in a DESC sort.\n- A pandas merge matches an empty key to an empty key; a SQL join does not. A pandas groupby\n  drops empty keys.\n- A Python date is DATE, pandas int64 is BIGINT and pandas text is VARCHAR.\n",
+  "prompt": "The old job is a Postgres query:\n\n```sql\n-- Average discount per code. Rows with no code form their own group.\nSELECT\n    upper(rtrim(coupon_code)) AS coupon_code,\n    (sum(percent_off)::bigint / count(*))::bigint AS percent_off,\n    count(*) AS versions\nFROM coupons\nGROUP BY 1\nORDER BY 1\n```\n\nInput tables:\n- coupons(coupon_code text, percent_off bigint, load_id bigint)\n\nYour earlier answer was wrong:\n\n```sql\nSELECT\n    upper(rtrim(coupon_code)) AS coupon_code,\n    (sum(percent_off) // count(*))::bigint AS percent_off,\n    count(*) AS versions\nFROM coupons\nGROUP BY 1\nORDER BY 1\n```\n\nWhat the checker found:\na row differs in column versions\nold job's row: {'coupon_code': 'E187', 'percent_off': 5, 'versions': 1}\nyour row: {'coupon_code': 'E187', 'percent_off': 5, 'versions': 2}\n\nWrite a corrected query.\n",
+  "answer": "```sql\nSELECT\n    upper(rtrim(coupon_code)) AS coupon_code,\n    (sum(percent_off) // count(*))::bigint AS percent_off,\n    count(*) AS versions\nFROM coupons\nGROUP BY upper(rtrim(coupon_code))\nORDER BY upper(rtrim(coupon_code))\n```",
+  "done_reason": "stop"
+ },
+ {
+  "model": "qwen2.5-coder:14b",
+  "digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "options": {
+   "temperature": 0,
+   "seed": 42,
+   "num_ctx": 8192,
+   "num_predict": 2000
+  },
+  "system": "You convert an old data job into one DuckDB query.\n\nAnswer with exactly one SELECT statement (WITH is allowed) in one ```sql block, and nothing else.\nRead only the input tables listed. The result must be equal to what the old job returns: the same\ncolumn names, column order, column types and rows.\n\nWhere DuckDB differs from the old engines:\n- `/` on integers gives a double. `//` cuts toward zero, as Postgres integer division does.\n- round() takes halves away from zero. round_even(x, 0) takes them to the even number, as\n  numpy and pandas do.\n- sum() of integers is HUGEINT, and round() of a decimal is DECIMAL. Cast to the old type.\n- trim and rtrim with one argument also remove non-breaking and other wide spaces, but not tabs or\n  newlines. Postgres trim and rtrim remove only ' '. Python strip and rstrip remove every blank\n  character. Give the characters as a second argument.\n- upper and lower treat a few non-English letters differently from Postgres and pandas.\n- Empty values sort last. Postgres puts them first in a DESC sort.\n- A pandas merge matches an empty key to an empty key; a SQL join does not. A pandas groupby\n  drops empty keys.\n- A Python date is DATE, pandas int64 is BIGINT and pandas text is VARCHAR.\n",
+  "prompt": "The old job is a Postgres query:\n\n```sql\n-- Average discount per code. Rows with no code form their own group.\nSELECT\n    upper(rtrim(coupon_code)) AS coupon_code,\n    (sum(percent_off)::bigint / count(*))::bigint AS percent_off,\n    count(*) AS versions\nFROM coupons\nGROUP BY 1\nORDER BY 1\n```\n\nInput tables:\n- coupons(coupon_code text, percent_off bigint, load_id bigint)\n\nYour earlier answer was wrong:\n\n```sql\nSELECT\n    upper(rtrim(coupon_code)) AS coupon_code,\n    (sum(percent_off) // count(*))::bigint AS percent_off,\n    count(*) AS versions\nFROM coupons\nGROUP BY upper(rtrim(coupon_code))\nORDER BY upper(rtrim(coupon_code))\n```\n\nWhat the checker found:\na row differs in column versions\nold job's row: {'coupon_code': 'E187', 'percent_off': 5, 'versions': 1}\nyour row: {'coupon_code': 'E187', 'percent_off': 5, 'versions': 2}\n\nWrite a corrected query.\n",
+  "answer": "```sql\nSELECT\n    upper(rtrim(coupon_code)) AS coupon_code,\n    (sum(percent_off) // count(*))::bigint AS percent_off,\n    count(*) AS versions\nFROM coupons\nGROUP BY upper(rtrim(coupon_code))\nORDER BY upper(rtrim(coupon_code))\n```",
+  "done_reason": "stop"
+ }
+]

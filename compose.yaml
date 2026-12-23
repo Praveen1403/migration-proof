@@ -1,0 +1,16 @@
+# Throwaway database for the old SQL jobs. Local only, no real data.
+name: migration-proof
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_PASSWORD: legacy
+      # builtin C.UTF-8: same sorting and case rules on every machine
+      POSTGRES_INITDB_ARGS: --locale-provider=builtin --builtin-locale=C.UTF-8 --encoding=UTF8
+    ports: ["127.0.0.1:55417:5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      # -h forces TCP, so the temporary init server does not count as ready
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres]
+      interval: 1s
+      retries: 60

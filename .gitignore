@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.work/
+*.duckdb
+dbt/target/
+dbt/logs/
+.DS_Store
+.env
+*.log
+logs/
+dbt/.user.yml
+# Working notes, kept local
+/PLAN.md
+/CLAUDE.md
+/progress.md

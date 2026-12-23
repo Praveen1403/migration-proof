@@ -1,0 +1,18 @@
+name: migration_proof
+version: "1.0.0"
+profile: migration_proof
+model-paths: [models]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  migration_proof:
+    +materialized: table
+    # "automatic" runs the converter's own output instead: only for the proof and `make automatic`
+    corrected:
+      +enabled: "{{ env_var('PROOF_MODELS', 'final') == 'final' }}"
+    automatic:
+      +enabled: "{{ env_var('PROOF_MODELS', 'final') == 'automatic' }}"
+      dim_date:
+        +enabled: true  # the automatic version matched, so there is no corrected one

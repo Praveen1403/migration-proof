@@ -1,0 +1,26 @@
+[project]
+name = "migration-proof"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "dbt-core==1.12.8",
+    "dbt-duckdb==1.12.0",
+    "duckdb==2.0.1",
+    "pandas==3.1.2",
+    "psycopg[binary]==3.3.10",
+    "pyarrow==27.0.0",
+    "sqlglot==30.41.0",
+]
+
+[tool.uv]
+# dbt-core lists this prebuilt dbt 2 parser, but runs it only with --use-v2-parser. It is left
+# out: no license file, and installing it downloads a 140 MB binary from GitHub.
+override-dependencies = ["dbt-core-experimental-parser; sys_platform == 'never'"]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

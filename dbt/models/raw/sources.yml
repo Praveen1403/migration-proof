@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: seed
+    meta:
+      external_location: "../data/seed/{name}.parquet"
+    tables:
+      - name: categories
+      - name: countries
+      - name: coupons
+      - name: customers
+      - name: order_lines
+      - name: orders
+      - name: products
