@@ -112,7 +112,7 @@ SQL jobs go through sqlglot first; the model gets pandas jobs and SQL that sqlgl
 - When several odd keys clean up to the same key and one row is kept, only the kept row is really tested.
 - Row order and column order are ignored: a table has no fixed row order, and dbt models are read by column name. The old jobs' final sort is not checked. A different column order is shown in the report.
 - 10 small sample jobs. No Talend, stored procedures, Spark or cloud warehouses.
-- Developed and run on macOS (Apple silicon). The CI workflow has not run yet.
+- Developed and run on macOS (Apple silicon). The CI workflow repeats the tests, the verdicts and the Airflow run on Linux.
 
 ## Licenses
 
