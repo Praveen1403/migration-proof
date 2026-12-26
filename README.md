@@ -1,18 +1,33 @@
 # Migration Proof
 
-Convert old pandas and Postgres SQL jobs to dbt, then check the new output against the old one, row by row. If they differ, show the first row that does.
+[![Tests](https://github.com/Praveen1403/migration-proof/actions/workflows/test.yml/badge.svg)](https://github.com/Praveen1403/migration-proof/actions/workflows/test.yml)
 
-Here the automatic conversion got 1 of 10 jobs right. The check found what was wrong in the other 9, and the corrected versions match.
+**Convert old pandas and Postgres SQL jobs to dbt, then compare the new output with the old one, row by row.**
 
-## The problem
+If the outputs differ, the report shows the first row that does. In this project the automatic conversion got 1 of 10 jobs right. The check found what was wrong in the other 9, and the corrected versions match.
+
+## Why this matters
 
 A converted job can look right. It runs, its row counts fit and its dbt tests pass. It can still give different numbers, because Postgres, pandas and DuckDB disagree on division, rounding, empty values, sort order and time zones. This project makes "the migration is correct" something you can check.
 
 The 10 jobs (5 SQL, 5 pandas) build a small star schema. All were written for this project.
 
+## Requirements
+
+- [uv](https://docs.astral.sh/uv/) 0.13
+- `make`
+- Docker, for the Postgres database that the old SQL jobs run on
+- No model and no GPU: the model's answers are recorded in `reports/calls/`
+
+| System | Status |
+|---|---|
+| macOS | Developed and tested here (Apple silicon) |
+| Linux | The tests, the verdicts and the Airflow run are repeated on every push |
+| Windows | Not tested. Use [WSL 2](https://learn.microsoft.com/windows/wsl/install) and clone the project into its own file system, not under `/mnt/c` |
+
 ## Quick start
 
-You need `make`, [uv](https://docs.astral.sh/uv/) 0.13 and Docker (for the Postgres the old SQL jobs run on). No model and no GPU: the model's answers were recorded in `reports/calls/`.
+Run every command from the project folder.
 
 ```sh
 REPLAY=1 make prove-all   # repeat all verdicts; rewrites reports/ and dbt/models/automatic/ with the same content
@@ -57,7 +72,7 @@ The recorded answers came from digest `9ec8897f747e...` with temperature 0 and s
 
 The SQL is in [dbt/models/automatic/](dbt/models/automatic/) and [dbt/models/corrected/](dbt/models/corrected/). Functions that differ between DuckDB and the old engines are in one commented file, [dbt/macros/old_engines.sql](dbt/macros/old_engines.sql). One of them, `python_upper`, holds a list of 75 rare letters that only matters if such a letter is in a SKU or coupon code.
 
-## A mismatch
+## Example of a mismatch
 
 From [reports/dim_product.md](reports/dim_product.md), automatic conversion. The old pandas job calls a product with no category `Uncategorised`. The converted model drops the product:
 
@@ -112,9 +127,8 @@ SQL jobs go through sqlglot first; the model gets pandas jobs and SQL that sqlgl
 - When several odd keys clean up to the same key and one row is kept, only the kept row is really tested.
 - Row order and column order are ignored: a table has no fixed row order, and dbt models are read by column name. The old jobs' final sort is not checked. A different column order is shown in the report.
 - 10 small sample jobs. No Talend, stored procedures, Spark or cloud warehouses.
-- Developed and run on macOS (Apple silicon). The CI workflow repeats the tests, the verdicts and the Airflow run on Linux. On Windows, use [WSL 2](https://learn.microsoft.com/windows/wsl/install) and clone the project inside it, not under `/mnt/c`. I have not tested that.
 
-## Licenses
+## License
 
 This project: [MIT](LICENSE). Main dependencies:
 
